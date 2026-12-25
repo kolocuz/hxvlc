@@ -73,9 +73,6 @@ class LibVLCVideo
 	private var videoOutput:Null<VideoOutput>;
 
 	@:noCompletion
-	private var cachedPixels:Null<UInt8Array>;
-
-	@:noCompletion
 	private var audioOutput:Null<AudioOutput>;
 
 	#if lime_openal
@@ -518,10 +515,7 @@ class LibVLCVideo
 			{
 				final videoTexture:Texture = cast(video.bitmapData.__texture, Texture);
 
-				if (cachedPixels == null)
-					cachedPixels = UInt8Array.fromBytes(Bytes.ofData(videoOutput.pixels));
-
-				videoTexture.uploadFromTypedArray(cachedPixels);
+				videoTexture.uploadFromTypedArray(UInt8Array.fromBytes(Bytes.ofData(videoOutput.pixels)));
 
 				video.invalidateRender();
 			}
@@ -592,7 +586,6 @@ class LibVLCVideo
 		// so rather than having a crash, it would be best to keep it using this,
 		// it isnt the end of the world tho since, even with async rendering, the performance woudnt change,
 		// we aint losing nothing ¯\(ツ)/¯
-		cachedPixels = null;
 		videoOutput = new VideoOutput(mediaPlayer, null, null, "RV32", 4);
 		videoOutput.onFormatSetup = (width:Int, height:Int) -> MainLoop.runInMainThread(() -> videoOutput_onSetup(width, height));
 	}
@@ -601,7 +594,6 @@ class LibVLCVideo
 	private function videoOutput_onSetup(width:Int, height:Int):Void
 	{
 		// NativeArray may have been reallocated by VideoOutput.videoFormatSetup.
-		cachedPixels = null;
 
 		if (videoOutput == null || Lib.current.stage?.context3D == null)
 			return;
